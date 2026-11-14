@@ -10,12 +10,14 @@ Roomi lets shoppers check colour and size in their real room, using their phone'
 
 ## Features
 
-- **Catalogue**: products loaded from `data/products.json`, with room filters and colour swatches.
-- **3D viewer**: rotate and zoom each product, and switch fabric colour on the model.
+- **Catalogue**: eight products loaded from `data/products.json`, with room filters and colour swatches. The product photo changes to match the colour you pick.
+- **3D viewer**: rotate and zoom a realistic, textured model of each product, at real-world size. Swatches recolour the model live: velvet colours, wood stains or paint finishes.
 - **AR**: place the product in your room at true size, in the colour you picked.
-- **Basket**: add and remove items, with a running total kept in `localStorage`.
+- **Basket**: add and remove items, with a running total kept in `localStorage`. Each item links back to its 3D/AR view in the chosen colour.
 - **Insights** (`insights.html`): product views, AR sessions, add-to-basket rate for shoppers who used AR versus those who didn't, and the most popular colour per product.
 - **Business case** (`business-case.html`): estimates returns avoided, annual saving, net benefit and payback period from your own assumptions.
+- **Mobile-first and accessible**: responsive layouts for phones, labelled buttons and swatches, alt text, keyboard focus styles and a skip link.
+- **Add to Home Screen**: an app icon and web app manifest, so Roomi can be saved to an iPhone or Android home screen like an app.
 
 ## How AR works
 
@@ -27,7 +29,7 @@ The viewer uses Google's [`<model-viewer>`](https://modelviewer.dev), which pick
 | iPhone / iPad (Safari) | **Quick Look** | model-viewer converts the `.glb` model to Apple's `.usdz` format on the fly and opens it in Quick Look. |
 | Desktop | None | 3D viewer only, with a note to open the page on a phone. |
 
-`ar-scale="fixed"` stops shoppers resizing the model, so what they see is the real size. Colour changes carry over to WebXR and Quick Look. Scene Viewer loads the original file, so it shows the default colour.
+`ar-scale="fixed"` stops shoppers resizing the model, so what they see is the real size. Colour changes should carry over to WebXR and Quick Look, because both use the model as currently shown (not yet tested on real devices). Scene Viewer loads the original file, so it shows the default colour.
 
 `js/ar.js` records an `ar_opened` event when model-viewer's `ar-status` event reports `session-started` (WebXR). Quick Look and Scene Viewer run outside the page and send no `ar-status`, so for those the AR button tap is recorded instead.
 
@@ -64,7 +66,17 @@ AR needs **HTTPS**. To try it on a phone, put the local server behind an HTTPS t
 npx localtunnel --port 8080
 ```
 
-Open the `https://…` address it prints on your phone. Deploying to GitHub Pages or Vercel also gives you HTTPS.
+Open the `https://…` address it prints on your phone.
+
+### Deploy to GitHub Pages (free HTTPS link)
+
+The site is static files with relative paths, so it works on GitHub Pages as-is:
+
+1. In the repository, go to **Settings → Pages**.
+2. Set **Source** to **Deploy from a branch**, choose your branch and **/ (root)**, then **Save**.
+3. After a minute or two the site is live at `https://<username>.github.io/<repository>/`.
+
+Every push to that branch redeploys it. Vercel or Netlify work too.
 
 ### What doesn't work over plain `http://` (for example `http://192.168.x.x:8080`)
 
@@ -98,6 +110,8 @@ js/
   utils.js            Shared helpers
 data/products.json    Product catalogue (API-shaped mock)
 assets/models/        .glb 3D models (see CREDITS.md)
+assets/models/textures/  Recoloured textures, one per wood stain or paint colour
+assets/images/        Product photos, one per colour
 assets/icons/         App icons (icon.svg is the source)
 manifest.webmanifest  Web app manifest (Add to Home Screen)
 docker/               Dockerfile and nginx.conf
@@ -113,4 +127,10 @@ Each colour swatch changes the model in one of three ways, set per colour in `da
 - `"textures"`: swaps in a pre-made texture for that wood stain or paint colour (`"original"` restores the model's own)
 - neither: tints the fabric directly (the armchair)
 
-Product photos in `assets/images/` are studio renders of the same models in every colour, so the photo changes with the swatch.
+Product photos in `assets/images/` are studio renders of the same models in every colour (Three.js, 800 × 600), so the photo changes with the swatch. They are named `<model>-<colour>.jpg`, for example `sofa-pale-pink.jpg`.
+
+### Adding a product
+
+1. Put the `.glb` model in `assets/models/` and name the material that should change colour `finish` (or `fabric`).
+2. Add the product to `data/products.json` with its `model`, `thumbnail`, dimensions and colours.
+3. Add a photo per colour to `assets/images/`, named as above. Missing photos fall back to a placeholder.
